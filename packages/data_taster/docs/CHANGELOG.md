@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/powerhome/power-tools/compare/data_taster/v0.6.1...data_taster/v0.6.2) (2026-12-03)
+
+
+### Fixed
+
+* **data-taster:** copy tables after the tables their select: clause names, and document DataTaster ([#521](https://github.com/powerhome/power-tools/issues/521)) ([2e4a042](https://github.com/powerhome/power-tools/commit/2e4a042ea824dbe9f79d43776e443bcb6e05be83))
+
 ## [0.6.1](https://github.com/powerhome/power-tools/compare/data_taster/v0.6.0...data_taster/v0.6.1) (2026-11-25)
 
 
