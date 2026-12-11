@@ -25,11 +25,17 @@ module DataTaster
       end
     end
 
-    def export_select_sql
+    def export_select_sql(columns: "*")
       <<~SQL.squish
-        SELECT * FROM #{source_db}.#{table_name}
+        SELECT #{columns} FROM #{source_db}.#{table_name}
         WHERE #{where_clause}
       SQL
+    end
+
+    def insertable_column_list
+      DataTaster.config.source.insertable_columns(table_name)
+                .map { |column| ExportContext.quote_ident(column) }
+                .join(", ")
     end
 
     # Words in the select: clause that no database name and dot come before, so any that names a table resolves

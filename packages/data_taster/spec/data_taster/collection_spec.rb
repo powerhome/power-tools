@@ -32,6 +32,23 @@ RSpec.describe DataTaster::Collection do
 
       expect(sql).to eq("SELECT * FROM #{source_db_name}.projects WHERE 1 = 1")
     end
+
+    it "selects the given columns" do
+      stub_config
+
+      sql = DataTaster::Collection.new("projects").export_select_sql(columns: "`id`, `name`")
+
+      expect(sql).to eq("SELECT `id`, `name` FROM #{source_db_name}.projects WHERE 1 = 1")
+    end
+  end
+
+  describe "#insertable_column_list" do
+    it "quotes the source's insertable columns" do
+      stub_config
+      allow(DataTaster.config.source).to receive(:insertable_columns).with("projects").and_return(%w[id name])
+
+      expect(DataTaster::Collection.new("projects").insertable_column_list).to eq("`id`, `name`")
+    end
   end
 
   describe "#unqualified_names" do

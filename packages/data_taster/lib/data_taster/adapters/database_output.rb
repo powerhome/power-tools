@@ -96,7 +96,10 @@ module DataTaster
     # target: the rows already copied there, not the whole source table. The rows are copied as they are and sanitized
     # afterwards, so a failed sanitization empties the table rather than leave production values in it.
     def copy_on_server(collection, table_name, payload)
-      write_statement("INSERT INTO #{qualified_table_name(table_name)} #{collection.export_select_sql}")
+      columns = collection.insertable_column_list
+      write_statement(
+        "INSERT INTO #{qualified_table_name(table_name)} (#{columns}) #{collection.export_select_sql(columns: columns)}"
+      )
       begin
         Sanitizer.new(table_name, payload[:sanitize]).clean!
       rescue

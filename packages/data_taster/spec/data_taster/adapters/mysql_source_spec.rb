@@ -25,6 +25,32 @@ RSpec.describe DataTaster::MysqlSource do
     end
   end
 
+  describe "#insertable_columns" do
+    before do
+      source_db_client.query(<<~SQL.squish)
+        CREATE TABLE generated_columns_probe (
+          id INT PRIMARY KEY,
+          answer_id INT NULL,
+          answer_key BIGINT AS (COALESCE(answer_id, 0)) STORED,
+          doubled_id INT AS (id * 2) VIRTUAL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+      SQL
+    end
+
+    after { source_db_client.query("DROP TABLE IF EXISTS generated_columns_probe") }
+
+    it "lists the table's columns in order, except generated ones" do
+      expect(source.insertable_columns("generated_columns_probe")).to eq(%w[id answer_id created_at])
+    end
+
+    it "lists them through a Trilogy client too" do
+      trilogy_source = described_class.new(source_client: trilogy_source_db_client)
+
+      expect(trilogy_source.insertable_columns("generated_columns_probe")).to eq(%w[id answer_id created_at])
+    end
+  end
+
   context "with a Trilogy client" do
     subject(:source) { described_class.new(source_client: trilogy_source_db_client) }
 

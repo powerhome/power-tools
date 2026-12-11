@@ -19,5 +19,18 @@ module DataTaster
     def table_names
       query("SHOW tables").map { |row| row[row.keys.first] }
     end
+
+    # MySQL rejects an INSERT that names a generated column, even when it inserts no rows
+    def insertable_columns(table_name)
+      query(<<~SQL.squish).map { |row| row["column_name"] }
+        SELECT COLUMN_NAME AS column_name
+        FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = '#{source_client.escape(database)}'
+          AND TABLE_NAME = '#{source_client.escape(table_name)}'
+          AND EXTRA NOT LIKE '%VIRTUAL GENERATED%'
+          AND EXTRA NOT LIKE '%STORED GENERATED%'
+        ORDER BY ORDINAL_POSITION
+      SQL
+    end
   end
 end
