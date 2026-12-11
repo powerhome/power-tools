@@ -20,6 +20,11 @@ module DataTaster
       query("SHOW tables").map { |row| row[row.keys.first] }
     end
 
+    def create_table_statement(table_name)
+      quoted_table = "#{ExportContext.quote_ident(database)}.#{ExportContext.quote_ident(table_name)}"
+      query("SHOW CREATE TABLE #{quoted_table}").first["Create Table"]
+    end
+
     # MySQL rejects an INSERT that names a generated column, even when it inserts no rows
     def insertable_columns(table_name)
       query(<<~SQL.squish).map { |row| row["column_name"] }

@@ -25,6 +25,12 @@ RSpec.describe DataTaster::MysqlSource do
     end
   end
 
+  describe "#create_table_statement" do
+    it "returns the source table's definition" do
+      expect(source.create_table_statement("orders")).to start_with("CREATE TABLE `orders`")
+    end
+  end
+
   describe "#insertable_columns" do
     before do
       source_db_client.query(<<~SQL.squish)

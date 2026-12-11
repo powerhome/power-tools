@@ -4,16 +4,20 @@ module DataTaster
   class DatabaseOutput < Output
     attr_reader :target_client
 
-    def initialize(target_client:, **options)
-      super(target_client: Adapters.wrap(target_client), **options)
+    def initialize(target_client:, copy_schema: false, **options)
+      super(target_client: Adapters.wrap(target_client), copy_schema: copy_schema, **options)
     end
 
     def sample!
-      source = DataTaster.config.source
-      table_names(source).each do |table_name|
-        collection = DataTaster::Collection.new(table_name)
-        import_table(collection, table_name)
+      copied_tables = table_names(DataTaster.config.source)
+      copied_tables.each do |table_name|
+        next if @copy_schema && SchemaCopy::COPIED_LAST.include?(table_name)
+
+        import_table(DataTaster::Collection.new(table_name), table_name)
       end
+      return unless @copy_schema
+
+      schema_copy.finish(copied_tables) { |table_name| import_table(DataTaster::Collection.new(table_name), table_name) }
     end
 
     def run_sanitization?
@@ -73,6 +77,10 @@ module DataTaster
       end
     end
 
+    def schema_copy
+      @schema_copy ||= SchemaCopy.new(self)
+    end
+
     def table_names(source)
       TableOrder.new(source.table_names).to_a
     end
@@ -84,7 +92,8 @@ module DataTaster
     end
 
     def export(collection, table_name, payload)
-      write_statement("TRUNCATE TABLE #{qualified_table_name(table_name)}")
+      truncate = "TRUNCATE TABLE #{qualified_table_name(table_name)}"
+      @copy_schema ? schema_copy.recreate_table(table_name) : write_statement(truncate)
       if copies_on_server?
         copy_on_server(collection, table_name, payload)
       else
