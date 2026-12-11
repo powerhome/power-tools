@@ -14,7 +14,8 @@ RSpec.describe "DataTaster with generated columns", type: :integration do
         answer_id INT NULL,
         answer_key BIGINT AS (COALESCE(answer_id, 0)) STORED,
         doubled_id INT AS (id * 2) VIRTUAL,
-        label VARCHAR(20)
+        label VARCHAR(20), email VARCHAR(50),
+        email_lower VARCHAR(50) AS (LOWER(email)) STORED
       )
     SQL
   end
@@ -22,7 +23,10 @@ RSpec.describe "DataTaster with generated columns", type: :integration do
   before do
     create_answers_table(source_db_client, source_db_name)
     create_answers_table(dump_db_client, dump_db_name)
-    source_db_client.query("INSERT INTO answers (id, answer_id, label) VALUES (1, NULL, 'first'), (2, 7, 'second')")
+    source_db_client.query(<<~SQL.squish)
+      INSERT INTO answers (id, answer_id, label, email)
+      VALUES (1, NULL, 'first', 'First@Example.com'), (2, 7, 'second', 'Second@Example.com')
+    SQL
     configure_data_taster(list: [yaml_path])
   end
 
@@ -32,16 +36,21 @@ RSpec.describe "DataTaster with generated columns", type: :integration do
   end
 
   def dumped_answers
-    dump_db_client.query("SELECT id, answer_id, answer_key, doubled_id, label FROM answers ORDER BY id").to_a
+    dump_db_client.query(<<~SQL.squish).to_a
+      SELECT id, answer_id, answer_key, doubled_id, label, email, email_lower FROM answers ORDER BY id
+    SQL
   end
 
   let(:expected_answers) do
     [
-      { "id" => 1, "answer_id" => nil, "answer_key" => 0, "doubled_id" => 2, "label" => "first" },
-      { "id" => 2, "answer_id" => 7, "answer_key" => 7, "doubled_id" => 4, "label" => "second" },
+      { "id" => 1, "answer_id" => nil, "answer_key" => 0, "doubled_id" => 2, "label" => "first",
+        "email" => "answers_1@nitrophrg.com", "email_lower" => "answers_1@nitrophrg.com" },
+      { "id" => 2, "answer_id" => 7, "answer_key" => 7, "doubled_id" => 4, "label" => "second",
+        "email" => "answers_2@nitrophrg.com", "email_lower" => "answers_2@nitrophrg.com" },
     ]
   end
 
+  # email_lower matches the default email rule, but is computed from the sanitized email rather than written
   it "copies the other columns on the server and lets MySQL compute the generated ones" do
     DataTaster.sample!
 

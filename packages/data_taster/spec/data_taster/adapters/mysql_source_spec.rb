@@ -23,6 +23,14 @@ RSpec.describe DataTaster::MysqlSource do
     it "lists tables from the source database" do
       expect(source.table_names).to include("users")
     end
+
+    it "leaves out views" do
+      source_db_client.query("CREATE VIEW user_emails AS SELECT id, email FROM users")
+
+      expect(source.table_names).not_to include("user_emails")
+    ensure
+      source_db_client.query("DROP VIEW IF EXISTS user_emails")
+    end
   end
 
   describe "#create_table_statement" do
@@ -48,6 +56,10 @@ RSpec.describe DataTaster::MysqlSource do
 
     it "lists the table's columns in order, except generated ones" do
       expect(source.insertable_columns("generated_columns_probe")).to eq(%w[id answer_id created_at])
+    end
+
+    it "lists the generated columns separately" do
+      expect(source.generated_columns("generated_columns_probe")).to eq(%w[answer_key doubled_id])
     end
 
     it "lists them through a Trilogy client too" do
