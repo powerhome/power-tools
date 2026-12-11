@@ -6,8 +6,9 @@
 DataTaster::DatabaseOutput.new(target_client: Trilogy.new(target_config.dup))
 ```
 
-Copies the sample into the target client's database. The target must already have the schema; DataTaster does not
-create tables.
+Copies the sample into the target client's database. By default the target must already have the schema; DataTaster
+does not create tables. Pass `copy_schema: true` to create each table from the source's definition instead (see
+[Copying the schema](#copying-the-schema)).
 
 DataTaster processes every table the source lists in `SHOW TABLES`. Each table is copied after the tables its
 `select:` clause names without a database (see [Configuration](configuration.md#tables-in-a-select-clause)); otherwise
@@ -34,6 +35,25 @@ connections once per source:
   selected result is held in memory, and a large table can use more memory than the process has.
 
 The two paths sanitize `NULL` and empty values differently. See [Sanitization](sanitization.md#when-values-are-applied).
+
+### Copying the schema
+
+```ruby
+DataTaster::DatabaseOutput.new(target_client: Trilogy.new(target_config.dup), copy_schema: true)
+```
+
+With `copy_schema: true`, the target needs only an empty database:
+
+- Instead of `TRUNCATE TABLE`, each copied table is dropped and created from the source's `SHOW CREATE TABLE`, so its
+  columns, indexes and foreign keys match the source when its rows are copied.
+- The source's schema can change while a sample runs, for example when a migration runs during it. Once every table has
+  been copied, DataTaster compares each source table with the target, ignoring `AUTO_INCREMENT`:
+  - a table created on the source since its first pass is copied,
+  - a table dropped on the source is dropped,
+  - a table whose definition no longer matches is created and copied again.
+
+  Tables the first pass dropped stay dropped.
+- `schema_migrations` is copied last, after that comparison, so the target's migration status matches its schema.
 
 ## `DataTaster::FileOutput`
 

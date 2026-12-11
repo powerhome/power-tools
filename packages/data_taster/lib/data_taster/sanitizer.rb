@@ -13,8 +13,13 @@ module DataTaster
     def clean!
       return if skippable_table?
 
+      # A generated column is computed from columns that are sanitized themselves
+      generated_columns = DataTaster.config.source.generated_columns(table_name)
+
       # custom selections should ALWAYS override defaults
       default_selections.merge(custom_selections).filter_map do |column_name, sanitized_value|
+        next if generated_columns.include?(column_name.to_s)
+
         sql = DataTaster::Detergent.new(
           table_name, column_name, sanitized_value
         ).deliver
