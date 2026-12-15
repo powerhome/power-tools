@@ -1,0 +1,28 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+gemspec
+
+gem "appraisal", "2.5.0"
+gem "brakeman", "7.0.0"
+gem "debug", "1.11.0"
+gem "foreman", "0.88.1"
+gem "license_finder", "7.2.1"
+gem "rails", "~> 7.2"
+gem "rake", "13.3.0"
+gem "rspec", "3.13.1"
+gem "rspec-rails", "~> 7.0.0"
+gem "rubocop", "1.78.0"
+gem "rubocop-powerhome"
+gem "rubocop-rails"
+gem "rubocop-rspec"
+gem "rubocop-rspec_rails"
+gem "shoulda-matchers", "5.3.0"
+gem "yard"
+gem "webmock", "3.25.1"
+
+group :development, :test do
+  gem "factory_bot_rails", "6.4.3"
+  gem "faker"
+end
