@@ -10,6 +10,7 @@ Gem::Specification.new do |spec|
   spec.homepage    = "https://github.com/powerhome/power-tools"
   spec.summary     = "Cittadella is a Rails engine that provides AuthN/AuthZ for web applications."
   spec.description = "Provides a robust and secure way to manage user identities/permissions in a Rails applications."
+  spec.license     = "MIT"
 
   # Prevent pushing this gem to RubyGems.org. To allow pushes either set the "allowed_push_host"
   # to allow pushing to a single host or delete this section to allow pushing to any host.
