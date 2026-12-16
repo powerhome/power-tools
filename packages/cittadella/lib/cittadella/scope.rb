@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Cittadella
   class Scope
     attr_reader :name, :dump, :load

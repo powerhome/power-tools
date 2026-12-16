@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Cittadella
   class Authenticator
     class << self
@@ -9,11 +11,10 @@ module Cittadella
         @option_defaults ||= {}
       end
 
-      def middleware(klass, before: nil, after: nil)
-        if before.present? && after.present?
-          raise ArgumentError, "#{klass} cannot declare both before: and after:"
-        end
-        middleware_stack << [klass, { before:, after: }.compact]
+      def middleware(klass, before: nil, after: nil, **args)
+        raise ArgumentError, "#{klass} cannot declare both before: and after:" if before.present? && after.present?
+
+        middleware_stack << [klass, { before:, after: }.compact, **args]
       end
 
       def middleware_stack

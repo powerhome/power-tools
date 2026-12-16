@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Cittadella
   class Registry
     include Enumerable
@@ -11,13 +13,13 @@ module Cittadella
     def scope(name)
       @scopes.fetch(name.to_sym)
     end
-    
+
     def authenticator(name)
       @authenticators.fetch(name.to_sym)
     end
 
-    def each(&block)
-      @authenticators.each_value(&block)
+    def each(&)
+      @authenticators.each_value(&)
     end
 
     class Registration

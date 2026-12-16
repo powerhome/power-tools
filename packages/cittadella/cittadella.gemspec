@@ -17,7 +17,7 @@ Gem::Specification.new do |spec|
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = spec.homepage
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/cittadella/docs/CHANGELOG.md"
+  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/packages/cittadella/docs/CHANGELOG.md"
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
@@ -25,9 +25,5 @@ Gem::Specification.new do |spec|
   end
 
   spec.required_ruby_version = ">= 3.1"
-  spec.add_dependency "activerecord-session_store", "~> 2.0"
-  spec.add_dependency "json-jwt", "~> 1.15.0"
-  spec.add_dependency "jwt", ">= 2.7", "< 4"
-  spec.add_dependency "rails", ">= 7.0"
-  spec.add_dependency "warden", "~> 1.2.6"
+  spec.add_dependency "rails", ">= 7.1"
 end

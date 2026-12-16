@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Cittadella
   class Configuration
     def initialize
@@ -13,11 +15,11 @@ module Cittadella
     end
 
     def build_registry!
-      @registry ||= @builder.build!
+      @registry ||= @builder.build! # rubocop:disable Naming/MemoizedInstanceVariableName
     end
 
     def registry
-      @registry || raise ConfigurationError, "registry has not been built."
+      @registry or raise ConfigurationError, "registry has not been built."
     end
   end
 end
