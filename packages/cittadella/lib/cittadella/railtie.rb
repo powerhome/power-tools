@@ -25,6 +25,8 @@ module Cittadella
       end
     end
 
+  private 
+
     def assert_unique_middleware!
       duplicates = duplicate_middleware
       return if duplicates.empty?
@@ -52,11 +54,9 @@ module Cittadella
         app.config.middleware.use(middleware_class, registration, **args)
       end
     end
-    private :assert_unique_middleware!, :duplicate_middleware, :insert_middleware_class!
 
     def registry
       Cittadella.config.registry
     end
-    private :registry
   end
 end
