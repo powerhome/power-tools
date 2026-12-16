@@ -25,7 +25,7 @@ module Cittadella
       end
     end
 
-  private 
+  private
 
     def assert_unique_middleware!
       duplicates = duplicate_middleware
