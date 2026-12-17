@@ -14,6 +14,7 @@ module DataTaster
   autoload :MysqlSource, "data_taster/adapters/mysql_source"
   autoload :Output, "data_taster/adapters/output"
   autoload :SanitizerExporter, "data_taster/sanitizer_exporter"
+  autoload :SchemaCopy, "data_taster/schema_copy"
   autoload :Sanitizer, "data_taster/sanitizer"
   autoload :SqlLiteral, "data_taster/sql_literal"
   autoload :TableOrder, "data_taster/table_order"

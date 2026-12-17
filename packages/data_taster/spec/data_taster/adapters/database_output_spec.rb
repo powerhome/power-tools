@@ -91,7 +91,10 @@ RSpec.describe DataTaster::DatabaseOutput do
       before do
         configure_data_taster
         allow(DataTaster).to receive(:confection).and_return({ "users" => "1 = 1" })
-        allow(collection).to receive(:export_select_sql).and_return("SELECT * FROM source.users WHERE 1 = 1")
+        allow(collection).to receive(:insertable_column_list).and_return("`id`, `email`")
+        allow(collection).to receive(:export_select_sql) do |columns: "*"|
+          "SELECT #{columns} FROM source.users WHERE 1 = 1"
+        end
         allow(DataTaster.config.source).to receive(:query).and_return(query_result)
       end
 
@@ -123,7 +126,10 @@ RSpec.describe DataTaster::DatabaseOutput do
 
           expect(output).to have_received(:safe_execute).with("TRUNCATE TABLE #{dump_db_name}.users").ordered
           expect(output).to have_received(:safe_execute)
-            .with("INSERT INTO #{dump_db_name}.users SELECT * FROM source.users WHERE 1 = 1").ordered
+            .with(
+              "INSERT INTO #{dump_db_name}.users (`id`, `email`) SELECT `id`, `email` FROM source.users WHERE 1 = 1"
+            )
+            .ordered
           expect(sanitizer).to have_received(:clean!)
           expect(DataTaster.config.source).not_to have_received(:query)
         end

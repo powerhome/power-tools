@@ -77,6 +77,7 @@ RSpec.describe DataTaster::FileOutput do
     before do
       allow(DataTaster).to receive(:confection).and_return({ "users" => "1 = 1" })
       allow(source).to receive(:query).and_return(query_result)
+      allow(source).to receive(:insertable_columns).with("users").and_return(%w[id email])
 
       DataTaster.setup(
         source: source,

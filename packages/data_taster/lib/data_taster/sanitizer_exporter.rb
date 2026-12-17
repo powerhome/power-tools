@@ -11,7 +11,7 @@ module DataTaster
     end
 
     def export_sanitized_rows(collection, &write_insert)
-      query_result = export_source.query(collection.export_select_sql)
+      query_result = export_source.query(collection.export_select_sql(columns: collection.insertable_column_list))
 
       columns = query_result.fields
       return if columns.empty?

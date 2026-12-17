@@ -32,7 +32,9 @@ things to settle in any library that replaces DataTaster.
 
 - **Reading through the client holds a whole table in memory.** This affects every `FileOutput` sample and any
   `DatabaseOutput` whose source is on another server. Paging the reads is still to do.
-- **No schema handling.** The target must already have every table; `FileOutput` writes no schema at all.
+- **Schema handling is opt-in.** Without `copy_schema: true`, a `DatabaseOutput` target must already have every
+  table. `FileOutput` writes no schema at all.
+- **Views are skipped.** Only base tables are sampled. A view is neither copied nor created on the target.
 - **No transaction.** A failed sample leaves the target partly replaced.
 - **MySQL only.** SQL is written for MySQL, through `Mysql2::Client` or `Trilogy`.
 - **Rails required.** The gem depends on Rails, and the default export file list comes from `Rails.root`.
