@@ -113,7 +113,7 @@ GEM
     crass (1.0.10)
     csv (3.3.7)
     date (3.7.0)
-    debug (1.11.0)
+    debug (1.11.2)
       irb (~> 1.10)
       reline (>= 0.3.8)
     diff-lcs (1.6.2)
@@ -196,6 +196,7 @@ GEM
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
+    prism (2.3.0)
     prism (2.3.0-aarch64-linux-gnu)
     prism (2.3.0-aarch64-linux-musl)
     prism (2.3.0-arm-linux-gnu)
@@ -361,7 +362,7 @@ DEPENDENCIES
   appraisal (= 2.5.0)
   brakeman (= 7.0.0)
   cittadella!
-  debug (= 1.11.0)
+  debug (= 1.11.2)
   factory_bot_rails (= 6.4.3)
   faker
   foreman (= 0.88.1)
