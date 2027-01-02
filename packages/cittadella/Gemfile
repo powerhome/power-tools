@@ -6,7 +6,7 @@ gemspec
 
 gem "appraisal", "2.5.0"
 gem "brakeman", "7.0.0"
-gem "debug", "1.11.0"
+gem "debug", "1.11.2"
 gem "foreman", "0.88.1"
 gem "license_finder", "7.2.1"
 gem "rails", "~> 7.2"
